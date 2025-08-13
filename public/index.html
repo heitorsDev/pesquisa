@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <input type="text" name="" id="pessoa-input" placeholder="Digite o nome da pessoa">
+        <button id="pessoa-botao">Enviar</button>
+        <div id="pessoa-output"></div>
+    </div>
+    <div>
+        <input type="text" name="" id="carro-input" placeholder="Digite o modelo do carro">
+        <button id="carro-botao">Enviar</button>
+        <div id="carro-output"></div>
+    </div>
+    <div>
+        <input type="text" name="" id="filme-input" placeholder="Digite o título do filme">
+        <button id="filme-botao">Enviar</button>
+        <div id="filme-output"></div>
+    </div>
+
+    <script>
+        const pessoaInput = document.getElementById('pessoa-input');
+        const pessoaBotao = document.getElementById('pessoa-botao');
+        const pessoaOutput = document.getElementById('pessoa-output');
+
+        const carroInput = document.getElementById('carro-input');
+        const carroBotao = document.getElementById('carro-botao');
+        const carroOutput = document.getElementById('carro-output');
+
+        const filmeInput = document.getElementById('filme-input');
+        const filmeBotao = document.getElementById('filme-botao');
+        const filmeOutput = document.getElementById('filme-output');
+
+        async function fetchData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                return { error: error.message };
+            }
+        }
+
+        pessoaBotao.addEventListener('click', async () => {
+            const nome = pessoaInput.value;
+            const pessoa = await fetchData(`http://localhost:8000/pessoas/${encodeURIComponent(nome)}`);
+            pessoaOutput.innerHTML = pessoa.error 
+                ? `<p>Erro: ${pessoa.error}</p>` 
+                : `<p>Nome: ${pessoa.nome}, Cidade: ${pessoa.cidade}</p>`;
+            pessoaInput.value = '';
+        });
+
+
+        /*
+            { "id": 1, "marca": "Toyota", "modelo": "Corolla", "ano": 2020, "cor": "Prata", "placa": "ABC1D23", "preco": 85000 },
+
+        */
+
+        carroBotao.addEventListener('click', async () => {
+            const modelo = carroInput.value;
+            const carro = await fetchData(`http://localhost:8000/carros/${encodeURIComponent(modelo)}`);
+            carroOutput.innerHTML = carro.error 
+                ? `<p>Erro: ${carro.error}</p>` 
+                : `<p>Modelo: ${carro.modelo}, Marca: ${carro.marca}, Ano: ${carro.ano}, Cor: ${carro.cor}, Placa: ${carro.placa}, Preco: ${carro.preco}</p>`;
+            carroInput.value = '';
+        });
+        
+        /*
+            "id": 1,
+    "titulo": "Homem de Ferro",
+    "ano": 2008,
+    "universo": "Marvel",
+    "diretor": "Jon Favreau",
+    "genero": "Ação, Ficção Científica",
+    "duracao_minutos": 126
+        */
+
+        filmeBotao.addEventListener('click', async () => {
+            const titulo = filmeInput.value;
+            const filme = await fetchData(`http://localhost:8000/filmes/${encodeURIComponent(titulo)}`);
+            filmeOutput.innerHTML = filme.error 
+                ? `<p>Erro: ${filme.error}</p>` 
+                : `<p>Título: ${filme.titulo}, Ano: ${filme.ano}, Universo: ${filme.universo}, Diretor: ${filme.diretor}, Genero: ${filme.genero}, Duração (min): ${filme.duracao_minutos}</p>`;
+            filmeInput.value = '';
+        });
+    </script>
+</body>
+</html>
